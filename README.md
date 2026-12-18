@@ -1,4 +1,12 @@
-# UltraBox
+# [Codbox](https://codbox.13000000.xyz)
+
+Codbox is a fork of [Ultrabox](https://ultraabox.github.io), an online tool for sketching music, with a couple QoL improvements for personal use, primarily persistent song storage and comments
+
+Codbox was largely vibecoded, notably on a local rig, the carbon footprint of which is equivalent to a fart. Still, people might find AI usage problematic and it's entirely fair! I have enormous respect for the original contributors, I want to be clear that this is merely a personal tool sharing which I do not encourage, even then it's a mess you're better off forking something else lol
+
+Below is the original, preserved readme for Ultrabox
+
+## Ultrabox
 
 UltraBox is an online tool for sketching and sharing instrumental music.
 You can find it [here](https://ultraabox.github.io).

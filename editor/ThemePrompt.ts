@@ -11,7 +11,6 @@ const { button, div, h2, select, option, optgroup } = HTML;
 export class ThemePrompt implements Prompt {
 	private readonly _themeSelect: HTMLSelectElement = select({ style: "width: 100%;" },
 		optgroup({ label: "Default Themes" },
-			option({ value: "cod salmon" }, "Cod Salmon"),
 			option({ value: "ultrabox dark" }, "UltraBox"),
 			option({ value: "forest" }, "Forest"),
 			option({ value: "canyon" }, "Canyon"),
@@ -37,6 +36,7 @@ export class ThemePrompt implements Prompt {
 			option({ value: "slushie" }, "Slushie"),
 		),
 		optgroup({ label: "Codbox Themes" },
+			option({ value: "cod salmon" }, "Cod Salmon"),
 			option({ value: "viridescent" }, "Viridescent"),
 			option({ value: "solarized osaka" }, "Solarized Osaka"),
 			option({ value: "gruvbox dark" }, "Gruvbox Dark"),

@@ -1378,7 +1378,7 @@ html {
 	display: flex;
 	flex-direction: column;
 	border: 1px solid var(--ui-widget-focus, #777);
-	border-radius: 5px;
+	border-radius: 3;
 	overflow: hidden;
 	cursor: pointer;
 	transition: border-color 0.12s;

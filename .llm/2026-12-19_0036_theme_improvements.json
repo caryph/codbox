@@ -1,0 +1,673 @@
+{
+  "version": 4,
+  "tool": {
+    "name": "pi",
+    "version": "unknown",
+    "plugins": [
+      "caveman"
+    ]
+  },
+  "model": {
+    "name": "qwen3.8-flash-next-iq3_s",
+    "runtime": "strata"
+  },
+  "price_usd": 0,
+  "subscription": null,
+  "comment": "theme improvements",
+  "description": "",
+  "stats": {
+    "turns": 110,
+    "tokens_in": 52761,
+    "tokens_out": 55144,
+    "cache_read": 6001092
+  },
+  "transcript": [
+    {
+      "role": "user",
+      "text": "hi"
+    },
+    {
+      "role": "user",
+      "text": "boop"
+    },
+    {
+      "role": "assistant",
+      "text": "boop back 🫡"
+    },
+    {
+      "role": "user",
+      "text": "im revisiting this project just now and im not very happy with the current cod salmon theme. what do ya think"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "read"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "assistant",
+      "text": "Saw it. My honest take — you're right to be unhappy. Not a contrast problem (tool says all pairs ≥2.37, most >4), it's a *design* problem:\n\n**1. Name is a lie.** \"cod salmon\" promises coral/pink flesh tones. Actual palette: sand beige canvas (`#e6d3a8`), pale beige frame, violet `#4a2fd8` + cyan accents. Zero salmon anywhere. Rename it, or put salmon in it.\n\n**2. Accents read as default-AI purple.** The own comment says \"electric violet/cyan accents\". Violet+cyan on cream is the most overused combo of the last 5 years. For a *signature default theme* of a fork that has 52 themes, it's the least distinctive choice available.\n\n**3. Pitch channels all collapse into one arc.** Hues of the 8 primary notes: 195°–295° — blue→indigo→violet→purple, nothing outside. Luminance all 0.25–0.41 (flat). So channel 1 vs 6 vs 8 differ by a subtle hue shift at identical lightness. At note-tile scale on tan this is mush. Contrast ratios pass but *separation* fails — the tool doesn't measure that.\n\n**4. Noise channels look disabled.** Comment literally says \"warm/cool greys\" — `#7d7459`, `#646f7b` on `#ece0c6`. Desaturated mud next to saturated blues reads \"muted/off track\".\n\n**5. Sand as default full-screen canvas.** ~72% luminance yellow-tan at 100% viewport. Heavy for long sessions, and it tints every note toward warm. Also it's the `defaultTheme`, so it's the face of the app.\n\nQuick wins, cheapest first:\n- rename → e.g. `sandpiper`, `beachbox`, `halibut` (fits the roe/beachcombing/abyss naming family), keep `cod salmon` in `themeAliases` so old song prefs survive\n- re-spread the 8 pitch hues over the full wheel (~45° apart) instead of one blue-violet arc, and stagger luminance so channels separate by lightness too\n- give noise channels chroma, not grey\n- if keeping the name, swap violet/cyan accents for actual salmon/coral (`#e8705a`-ish) + deep teal — then name and palette agree\n\nWant me to do one of these, or render a side-by-side comparison of cod salmon vs a reworked variant first?"
+    },
+    {
+      "role": "user",
+      "text": "yeah re work the theme entirely, should be a dark theme like most others, consider the criticism you mentioned above and make it fit the name 'cod salmon'"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "assistant",
+      "text": "Plan: dark \"deep water\" base + salmon/coral chrome, channels spread across full hue wheel with staggered lightness. Generating with a script so I can verify contrast + channel separation numerically."
+    },
+    {
+      "role": "tool",
+      "name": "write",
+      "path": "./tools/gen_cod_salmon.py",
+      "content": "#!/usr/bin/env python3\n\"\"\"Generate the reworked (dark) `cod salmon` theme block for editor/ColorConfig.ts.\n\nDesign brief:\n- dark theme, like most of the palette: deep cold slate-teal \"water\" backgrounds\n- salmon/coral (the name) drives all UI chrome: loop accent, links, mute buttons,\n  indicators, scrollbar, selection\n- cod = pale warm off-white text / white piano keys\n- pitch channels spread across the whole hue wheel (no blue-violet arc) with\n  staggered lightness so neighbouring channels separate by hue AND luminance\n- noise channels get real chroma (earthy/cool), not grey mush\n\nPrints the CSS block to stdout; --report prints contrast + separation numbers.\n\"\"\"\nimport colorsys\nimport math\nimport sys\n\n\ndef hsl(h, s, l):\n    \"\"\"HSL (h deg, s/l percent) -> #rrggbb.\"\"\"\n    h = h % 360\n    r, g, b = colorsys.hls_to_rgb(l / 100, s / 100 / (1 - abs(2 * l / 100 - 1)) if False else 0, 0)\n    return None\n\n\ndef hsl_hex(h, s, l):\n    h = (h % 360) / 360.0\n    s /= 100.0\n    l /= 100.0\n    if s == 0:\n        v = round(l * 255)\n        return f\"#{v:02x}{v:02x}{v:02x}\"\n    q = l * (1 + s) if l < 0.5 else l + s - l * s\n    p = 2 * l - q\n\n    def ch(t):\n        t %= 1.0\n        if t < 1 / 6:\n            return p + (q - p) * 6 * t\n        if t < 1 / 2:\n            return q\n        if t < 2 / 3:\n            return p + (q - p) * (2 / 3 - t) * 6\n        return p\n\n    return \"#\" + \"\".join(f\"{round(ch(t) * 255):02x}\" for t in (h + 1 / 3, h, h - 1 / 3))\n\n\ndef rgb(hx):\n    hx = hx.lstrip(\"#\")\n    return [int(hx[i:i + 2], 16) / 255 for i in (0, 2, 4)]\n\n\ndef lum(hx):\n    def f(c):\n        return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4\n    r, g, b = rgb(hx)\n    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b)\n\n\ndef contrast(a, b):\n    la, lb = lum(a), lum(b)\n    hi, lo = max(la, lb), min(la, lb)\n    return (hi + 0.05) / (lo + 0.05)\n\n\ndef hls(hx):\n    r, g, b = rgb(hx)\n    h, l, s = colorsys.rgb_to_hls(r, g, b)\n    return h * 360, s * 100, l * 100\n\n\n# ---------------------------------------------------------------- base shells\n# cold, desaturated, deep. page margin darkest, track rows step up in lightness\n# so the three track families read as separate zones without hue drama.\nPAGE       = hsl_hex(208, 16, 7)\nEDITOR_BG  = hsl_hex(204, 14, 11)\nWIDGET     = hsl_hex(204, 13, 16)\nWIDGET_HI  = hsl_hex(204, 14, 22)\nPITCH_BG   = hsl_hex(198, 12, 14)\nBG_PITCH   = hsl_hex(204, 12, 19)\nBG_PITCH_D = hsl_hex(204, 12, 16)\nBG_NOISE   = hsl_hex(178, 10, 19)\nBG_NOISE_D = hsl_hex(178, 10, 16)\nBG_MOD     = hsl_hex(222, 13, 19)\nBG_MOD_D   = hsl_hex(222, 13, 16)\n\n# ---------------------------------------------------------------- cod flesh\nTEXT       = hsl_hex(40, 32, 92)   # pale cod, warm off-white\nTEXT_DIM   = hsl_hex(200, 9, 62)\nHOVER      = hsl_hex(40, 22, 84)\nKEY_WHITE  = hsl_hex(42, 28, 90)\nKEY_BLACK  = hsl_hex(204, 12, 30)\n\n# ---------------------------------------------------------------- salmon chrome\nSALMON     = hsl_hex(9, 90, 70)    # #fa8072, the namesake\nSALMON_SFT = hsl_hex(14, 84, 70)\nCORAL      = hsl_hex(10, 86, 64)\nSEA        = hsl_hex(190, 48, 56)  # secondary accent: cold sea cyan\nSLAUGHTER  = hsl_hex(6, 100, 66)   # error / bloodline\n\n# ---------------------------------------------------------------- channels\n# pitch: 8 hues spread over the wheel (gaps 26..70 deg), lightness staggered\n# +/-5 so two adjacent channels never share both hue and value.\nPITCH_HUES = [32, 58, 95, 152, 192, 226, 272, 322]\nPITCH_LUM  = [62, 68, 64, 58, 66, 62, 64, 60]\nPITCH_SAT  = [74, 72, 62, 56, 62, 72, 68, 70]\n\n# noise: 5 earthy/cool tones kept distinct from the pitch set (lower chroma,\n# shifted lightness) but with real hue so they don't read as \"disabled\".\nNOISE_HUES = [198, 168, 24, 288, 48]\nNOISE_LUM  = [60, 56, 62, 58, 64]\nNOISE_SAT  = [40, 38, 52, 42, 46]\n\n# mod: utility family, cooler + flatter than pitch so sliders read as plumbing.\nMOD_HUES = [216, 176, 262, 36]\nMOD_LUM  = [60, 54, 62, 58]\nMOD_SAT  = [50, 42, 46, 52]\n\n\ndef ladder(h, l, s):\n    \"\"\"secondary-channel / primary-channel / secondary-note / primary-note.\"\"\"\n    return (\n        hsl_hex(h, max(s - 26, 12), max(l - 26, 16)),  # secondary channel: dark, quiet\n        hsl_hex(h, s, l),                              # primary channel: the signature\n        hsl_hex(h, max(s - 14, 10), max(l - 12, 18)),  # secondary note: muted fill\n        hsl_hex(h, min(s + 6, 96), min(l + 8, 84)),    # primary note: brightest\n    )\n\n\ndef channel_lines(prefix, hues, lums, sats, bg, bg_dim):\n    out = []\n    for i, (h, l, s) in enumerate(zip(hues, lums, sats), start=1):\n        sc, pc, sn, pn = ladder(h, l, s)\n        out.append(f\"/* {prefix}{i}: hue {h} */\")\n        out.append(f\"--{prefix}{i}-secondary-channel: {sc};\")\n        out.append(f\"--{prefix}{i}-primary-channel:   {pc};\")\n        out.append(f\"--{prefix}{i}-secondary-note:    {sn};\")\n        out.append(f\"--{prefix}{i}-primary-note:      {pn};\")\n    return out\n\n\ndef theme():\n    v = {\n        \"--page-margin\": PAGE,\n        \"--editor-background\": EDITOR_BG,\n        \"--hover-preview\": HOVER,\n        \"--playhead\": \"rgba(242, 236, 226, 0.62)\",\n        \"--primary-text\": TEXT,\n        \"--secondary-text\": TEXT_DIM,\n        \"--inverted-text\": EDITOR_BG,\n        \"--error-text\": SLAUGHTER,\n        \"--text-selection\": \"rgba(250, 128, 114, 0.42)\",\n        \"--box-selection-fill\": \"rgba(250, 128, 114, 0.14)\",\n        \"--loop-accent\": SALMON,\n        \"--link-accent\": SALMON_SFT,\n        \"--ui-widget-background\": WIDGET,\n        \"--ui-widget-focus\": WIDGET_HI,\n        \"--pitch-background\": PITCH_BG,\n        \"--tonic\": hsl_hex(10, 52, 44),\n        \"--fifth-note\": hsl_hex(190, 34, 30),\n        \"--white-piano-key\": KEY_WHITE,\n        \"--black-piano-key\": KEY_BLACK,\n        \"--scrollbar-background\": EDITOR_BG,\n        \"--scrollbar-color\": hsl_hex(12, 58, 56),\n        \"--track-editor-bg-pitch\": BG_PITCH,\n        \"--track-editor-bg-pitch-dim\": BG_PITCH_D,\n        \"--track-editor-bg-noise\": BG_NOISE,\n        \"--track-editor-bg-noise-dim\": BG_NOISE_D,\n        \"--track-editor-bg-mod\": BG_MOD,\n        \"--track-editor-bg-mod-dim\": BG_MOD_D,\n        \"--multiplicative-mod-slider\": hsl_hex(186, 42, 56),\n        \"--overwriting-mod-slider\": hsl_hex(4, 74, 62),\n        \"--indicator-primary\": SALMON,\n        \"--indicator-secondary\": hsl_hex(10, 46, 46),\n        \"--select2-opt-group\": WIDGET,\n        \"--input-box-outline\": hsl_hex(204, 14, 28),\n        \"--mute-button-normal\": CORAL,\n        \"--mute-button-mod\": SEA,\n        \"--note-flash\": \"#ffffff\",\n        \"--note-flash-secondary\": \"rgba(255, 255, 255, 0.6)\",\n        \"--oscilloscope-line-L\": TEXT,\n        \"--oscilloscope-line-R\": SALMON,\n        \"--mod-label-primary\": WIDGET,\n        \"--mod-label-primary-text\": TEXT,\n        \"--mod-label-secondary-text\": TEXT_DIM,\n        \"--disabled-note-primary\": hsl_hex(204, 6, 52),\n        \"--disabled-note-secondary\": hsl_hex(204, 6, 34),\n    }\n    lines = [\"/* deep cold water, salmon chrome, channels across the whole wheel */\"]\n    for k, val in v.items():\n        lines.append(f\"{k}: {val};\")\n    for section, (pfx, h, l, s, bg, bgd) in {\n        \"pitch\": (\"pitch\", PITCH_HUES, PITCH_LUM, PITCH_SAT, BG_PITCH, BG_PITCH_D),\n        \"noise\": (\"noise\", NOISE_HUES, NOISE_LUM, NOISE_SAT, BG_NOISE, BG_NOISE_D),\n        \"mod\": (\"mod\", MOD_HUES, MOD_LUM, MOD_SAT, BG_MOD, BG_MOD_D),\n    }.items():\n        lines.append(\"\")\n        lines.append(f\"/* {section} channels */\")\n        lines.extend(channel_lines(pfx, h, l, s, bg, bgd))\n    return lines\n\n\ndef report():\n    pairs = [\n        (\"text on page\", TEXT, PAGE),\n        (\"text on editor bg\", TEXT, EDITOR_BG),\n        (\"text on widget\", TEXT, WIDGET),\n        (\"secondary text\", TEXT_DIM, EDITOR_BG),\n        (\"secondary text on widget\", TEXT_DIM, WIDGET),\n        (\"link accent\", SALMON_SFT, WIDGET),\n        (\"loop accent\", SALMON, EDITOR_BG),\n        (\"mute button\", CORAL, WIDGET),\n        (\"mute button mod\", SEA, WIDGET),\n        (\"tonic\", hsl_hex(10, 52, 44), PITCH_BG),\n        (\"input outline\", hsl_hex(204, 14, 28), WIDGET),\n    ]\n    print(\"== chrome contrast ==\")\n    for label, a, b in pairs:\n        print(f\"  {contrast(a, b):5.2f}  {label}\")\n\n    for pfx, hues, lums, sats, bg, bgd in [\n        (\"pitch\", PITCH_HUES, PITCH_LUM, PITCH_SAT, BG_PITCH, BG_PITCH_D),\n        (\"noise\", NOISE_HUES, NOISE_LUM, NOISE_SAT, BG_NOISE, BG_NOISE_D),\n        (\"mod\", MOD_HUES, MOD_LUM, MOD_SAT, BG_MOD, BG_MOD_D),\n    ]:\n        print(f\"\\n== {pfx} channels vs row bg ==\")\n        worst = min(\n            min(contrast(ladder(h, l, s)[i], bg) for i in (0, 1, 2, 3))\n            for h, l, s in zip(hues, lums, sats)\n        )\n        print(f\"  min slot/bg contrast: {worst:5.2f}\")\n        print(\"  neighbour separation (primary-note):\")\n        notes = [ladder(h, l, s)[3] for h, l, s in zip(hues, lums, sats)]\n        n = len(notes)\n        for i in range(n):\n            a, b = notes[i], notes[(i + 1) % n]\n            ha, _, la = hls(a)\n            hb, _, lb = hls(b)\n            dh = min(abs(ha - hb), 360 - abs(ha - hb))\n            dl = abs(la - lb)\n            # rough perceptual distance: hue delta + lightness delta\n            print(f\"    {i+1}->{(i+1)%n+1}: dHue={dh:5.1f}  dLum={dl:4.1f}  \"\n                  f\"contrast={contrast(a, b):4.2f}\")\n\n\nif __name__ == \"__main__\":\n    if \"--report\" in sys.argv:\n        report()\n    else:\n        for line in theme():\n            print(line)\n"
+    },
+    {
+      "role": "tool",
+      "name": "edit",
+      "path": "./tools/gen_cod_salmon.py",
+      "diff": [
+        "--- ./tools/gen_cod_salmon.py",
+        "+++ ./tools/gen_cod_salmon.py",
+        "@@ edit 1 @@",
+        "-def hsl(h, s, l):",
+        "-    \"\"\"HSL (h deg, s/l percent) -> #rrggbb.\"\"\"",
+        "-    h = h % 360",
+        "-    r, g, b = colorsys.hls_to_rgb(l / 100, s / 100 / (1 - abs(2 * l / 100 - 1)) if False else 0, 0)",
+        "-    return None",
+        "-",
+        "-",
+        "-def hsl_hex(h, s, l):",
+        "-    h = (h % 360) / 360.0",
+        "+def hsl_hex(h, s, l):",
+        "+    \"\"\"HSL (h deg, s/l percent) -> #rrggbb.\"\"\"",
+        "+    h = (h % 360) / 360.0"
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "write",
+      "path": "./tools/render_theme_preview.py",
+      "content": "#!/usr/bin/env python3\n\"\"\"Render a mock of the track editor for a theme, so palettes can be judged\nwithout booting the app.\n\nUsage: python3 tools/render_theme_preview.py [theme-name] [out.png]\nDefaults to \"cod salmon\" -> .llm/preview_<theme>.png\n\"\"\"\nimport os\nimport re\nimport sys\n\nfrom PIL import Image, ImageDraw\n\nSRC = \"editor/ColorConfig.ts\"\n\n\ndef theme_css(src, name):\n    i = src.index('\"%s\": `' % name)\n    j = src.index(\"`,\", i + len(name) + 4)\n    return src[i:j]\n\n\ndef vars_of(css):\n    return {m.group(1): m.group(2) for m in\n            re.finditer(r\"(--[a-z0-9-]+):\\s*(#[0-9a-fA-F]{6})\\b\", css)}\n\n\ndef hx(v):\n    return v\n\n\ndef main():\n    name = sys.argv[1] if len(sys.argv) > 1 else \"cod salmon\"\n    src = open(SRC).read()\n    v = vars_of(theme_css(src, name))\n    d = {}\n    for k, val in v.items():\n        d[k.lstrip(\"-\")] = val\n\n    def g(key, fallback=\"#808080\"):\n        return d.get(key, fallback)\n\n    W, H = 1180, 760\n    img = Image.new(\"RGB\", (W, H))\n    dr = ImageDraw.Draw(img)\n\n    page = g(\"page-margin\")\n    editor = g(\"editor-background\")\n    dr.rectangle([0, 0, W, H], fill=page)\n    dr.rectangle([16, 16, W - 16, H - 16], fill=editor)\n\n    # ---- widget bar\n    dr.rectangle([28, 28, W - 28, 92], fill=g(\"ui-widget-background\"))\n    dr.text((40, 44), \"codbox\", fill=g(\"primary-text\"))\n    for i, (lbl, col) in enumerate([(\"mute\", g(\"mute-button-normal\")),\n                                    (\"mod\", g(\"mute-button-mod\"))]):\n        x = 150 + i * 74\n        dr.rectangle([x, 40, x + 62, 74], fill=col)\n        dr.text((x + 10, 50), lbl, fill=g(\"inverted-text\"))\n    dr.rectangle([300, 40, 470, 74], fill=g(\"ui-widget-focus\"),\n                 outline=g(\"input-box-outline\"))\n    dr.text((312, 50), \"input box\", fill=g(\"primary-text\"))\n    dr.text((520, 50), \"link accent\", fill=g(\"link-accent\"))\n    dr.text((640, 50), \"secondary text\", fill=g(\"secondary-text\"))\n    dr.text((790, 50), \"error text\", fill=g(\"error-text\"))\n\n    # ---- piano-ish strip\n    y0 = 100\n    for i in range(24):\n        white = i % 7 not in (2, 6)\n        x = 150 + i * 22\n        dr.rectangle([x, y0, x + 21, y0 + 54],\n                     fill=g(\"white-piano-key\") if white else g(\"black-piano-key\"))\n\n    # ---- track rows\n    rows = []\n    for fam, n in ((\"pitch\", 8), (\"noise\", 5), (\"mod\", 4)):\n        rows += [(fam, i) for i in range(1, n + 1)]\n\n    top = 176\n    rowh = 46\n    left = 150\n    lane = 34\n    for r, (fam, i) in enumerate(rows):\n        y = top + r * rowh\n        bg = g(f\"track-editor-bg-{fam}\")\n        bgd = g(f\"track-editor-bg-{fam}-dim\")\n        dr.rectangle([left, y, W - 30, y + rowh - 3], fill=bgd)\n        # channel name plate\n        dr.rectangle([16, y, left - 4, y + rowh - 3], fill=g(\"editor-background\"))\n        dr.text((24, y + 14), f\"{fam}{i}\", fill=g(f\"{fam}{i}-primary-channel\"))\n        dr.rectangle([16, y, 20, y + rowh - 3], fill=g(f\"{fam}{i}-secondary-channel\"))\n        # notes: alternate primary/secondary, plus tonic/fifth row tints\n        for c in range(24):\n            if (r * 5 + c * 3) % 7 > 3:\n                continue\n            x = left + c * lane\n            primary = (c + r) % 3 != 0\n            col = g(f\"{fam}{i}-{'primary' if primary else 'secondary'}-note\")\n            dr.rectangle([x + 2, y + 4, x + lane - 3, y + rowh - 7], fill=col)\n        # dim strip under every other bar to mimic beat shading\n        for c in range(0, 24, 4):\n            dr.rectangle([left + c * lane, y, left + c * lane + lane, y + rowh - 3],\n                         fill=bg)\n\n    # ---- loop accent + playhead + selection\n    dr.line([left + 3 * lane, top, left + 3 * lane, top + len(rows) * rowh],\n            fill=g(\"loop-accent\"), width=4)\n    dr.line([left + 11 * lane, top, left + 11 * lane, top + len(rows) * rowh],\n            fill=g(\"loop-accent\"), width=4)\n    dr.line([left + 17 * lane, 96, left + 17 * lane, H - 120],\n            fill=g(\"playhead\"), width=3)\n    dr.rectangle([left + 5 * lane, top + rowh, left + 10 * lane, top + 4 * rowh],\n                 outline=g(\"loop-accent\"))\n    dr.rectangle([left + 5 * lane, top + rowh, left + 10 * lane, top + 4 * rowh],\n                 fill=g(\"text-selection\"))\n\n    # ---- oscilloscope box\n    import math\n    ox0, oy0 = 28, top + len(rows) * rowh + 20\n    dr.rectangle([ox0, oy0, 300, H - 28], fill=g(\"pitch-background\"))\n    for x in range(ox0 + 6, 296, 2):\n        t = (x - ox0) / 268 * 6.283\n        dr.line([(x, oy0 + 60 + 30 * math.sin(t)), (x, oy0 + 60 + 30 * math.sin(t + 0.6))],\n                fill=g(\"oscilloscope-line-L\"))\n    # ---- pitch background with tonic/fifth markers\n    px0 = 320\n    dr.rectangle([px0, oy0, W - 28, H - 28], fill=g(\"pitch-background\"))\n    dr.rectangle([px0, oy0 + 30, W - 28, oy0 + 52], fill=g(\"tonic\"))\n    dr.rectangle([px0, oy0 + 78, W - 28, oy0 + 96], fill=g(\"fifth-note\"))\n    dr.text((px0 + 10, oy0 + 36), \"tonic\", fill=g(\"primary-text\"))\n    dr.text((px0 + 10, oy0 + 110), g(\"primary-text\").ljust(9) + \" primary text\",\n            fill=g(\"primary-text\"))\n\n    out = sys.argv[2] if len(sys.argv) > 2 else \".llm/preview_%s.png\" % name.replace(\" \", \"_\")\n    os.makedirs(os.path.dirname(out), exist_ok=True)\n    img.save(out)\n    print(out)\n\n\nif __name__ == \"__main__\":\n    main()\n"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "read"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "edit",
+      "path": "./editor/ColorConfig.ts",
+      "diff": [
+        "--- ./editor/ColorConfig.ts",
+        "+++ ./editor/ColorConfig.ts",
+        "@@ edit 1 @@",
+        "-\t\t\t--mute-button-mod: #59b3c5;",
+        "-\t\t\t--note-flash: #ffffff;",
+        "+\t\t\t--mute-button-mod: #59b3c5;",
+        "+\t\t\t--comment-marker: #f7826e;",
+        "+\t\t\t--note-flash: #ffffff;"
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "read"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "edit",
+      "path": "./todo.md",
+      "diff": [
+        "--- ./todo.md",
+        "+++ ./todo.md",
+        "@@ edit 1 @@",
+        "-- [ ] Contrast check on saturated canvas: dark ink channel primaries (#1f5a9c etc.) vs #efe3c4 track bg — eyeball + maybe nudge track bg lighter if notes feel muddy",
+        "-- [ ] Not eyeball-tested in browser yet (run `make dev`)",
+        "+- [x] Contrast check on saturated canvas: passed (min 2.37) but the palette was the problem, not the numbers — see v5",
+        "+- [x] v5: full rework, back to DARK. Light sand canvas + violet/cyan accents read as generic and the name had no salmon in it. New: deep cold-water surfaces (#0f1215 page / #181d20 editor / #2b3236 pitch rows), salmon chrome everywhere the name implies (#f7826e loop accent, links, indicator, comment marker, #f26f54 mute, #d0684e scrollbar, salmon text selection), cod-flesh text #f1ede4, cold sea cyan #59b3c5 as the secondary accent",
+        "+- [x] v5 channel separation: pitch hues re-spread across the whole wheel (32/58/96/152/192/224/272/322) with staggered lightness — min pairwise ΔE 8.5 -> 24.9 (best of any theme here: viridescent 3.9, gruvbox dark 11.1, roe/moonlight have literal duplicates at ΔE 0). Noise got real chroma (was grey mush that read as \"disabled\"), mod flattened to cool low-chroma plumbing",
+        "+- [x] tools/gen_cod_salmon.py — generates + splices the block, `--report` prints contrast and neighbour separation; tools/render_theme_preview.py — PIL mock of the track view for any theme in ColorConfig.ts (`.llm/preview_cod_salmon_{OLD,NEW,compare}.png`)",
+        "+- [ ] Not eyeball-tested in browser yet (run `make serve`) — the mock only proves the palette, not widget/keyboard layout"
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "assistant",
+      "text": "Reworked. `cod salmon` is dark now, and actually salmon.\n\n**`editor/ColorConfig.ts`** — whole block replaced (141 lines):\n\n- Surfaces: deep cold water. page `#0f1215` → editor `#181d20` → widgets `#232a2e` → pitch rows `#2b3236` / noise `#2c3535` / mod `#2a2e37` (three row families tinted differently, lightness-stepped so zones read without hue drama)\n- Text: cod-flesh cream `#f1ede4`, cool dim `#95a1a7`\n- Salmon chrome — name finally pays rent: loop accent `#f7826e`, link `#f39072`, mute `#f26f54`, indicator `#f7826e`, comment marker, scrollbar `#d0684e`, tonic stripe `#ab4936`, text selection `rgba(250,128,114,.42)`. Secondary accent cold sea cyan `#59b3c5` (mod mutes, fifth-note, multiplicative slider)\n- Channels: pitch hues re-spread over whole wheel 32/58/96/152/192/224/272/322 with lightness stagger; noise got chroma instead of grey mush; mod flattened to cool low-chroma plumbing so it reads as utility\n- Dropped dead `--*-channel-limit` vars (commented out in ColorConfig), added `--disabled-note-*` + `--mod-label-*`\n\n**Numbers** (`tools/check_theme_contrast.py` + new ΔE metric):\n\n```\nseparation (min pairwise ΔE of pitch notes):\n  cod salmon OLD   8.5   <- ch2/ch7 were the same colour\n  gruvbox dark    11.1\n  viridescent      3.9\n  cod salmon NEW  24.9   best in the file\ncontrast: text 12.5–16, secondary 6.4, accents 6.3–6.8,\nchannel slots ≥ 2.8, notes ≥ 3.8\n```\n\nOld theme passed WCAG but channels collapsed 195°–295° — that was the real flaw. Contrast ratios can't see it, ΔE can.\n\n**New tools:**\n- `tools/gen_cod_salmon.py` — parametric palette (hues/lums/sats lists), `--report` prints contrast + neighbour separation. File block reproduces from it exactly\n- `tools/render_theme_preview.py` — PIL mock of track view for *any* theme in ColorConfig.ts: `python3 tools/render_theme_preview.py \"gruvbox dark\"` → PNG. Made because contrast ratios were lying about usability\n\nPreviews: `.llm/preview_cod_salmon_{OLD,NEW,compare}.png`, `.llm/preview_viridescent.png`\n\n`tsc --noEmit` clean. Kept the `cod` → `cod salmon` alias and the ThemePrompt label. Only touched `ColorConfig.ts`, `todo.md`, `tools/` — your staged Makefile/README/SongEditor/style.ts changes untouched.\n\nNot browser-verified. `make serve` when you want the real thing; mock only proves the palette, not widget/keyboard layout. Likely tuning spot: mod rows look faint next to vivid pitch — deliberate, but easy to lift `MOD_SAT` if you hate it."
+    },
+    {
+      "role": "user",
+      "text": "move the theme to under 'codbox themes' section and add just a sprinkle of... more character to this theme. something bold i mean. also use @codbox.png as the logo for the project (make it the new favicon)"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "read"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "write",
+      "path": "./tools/make_icons.py",
+      "content": "#!/usr/bin/env python3\n\"\"\"Regenerate the project icon set from codbox.png (the salmon-fillet \"C\" mark).\n\nProduces, in website/:\n  favicon.ico                 16/24/32/48, transparent outside the disc\n  apple-touch-icon.png        180\n  icon_shadow_192.png         192  (manifest purpose \"any\")\n  icon_maskable_192.png       192  (manifest purpose \"maskable\", safe-zone padded)\n  icon_windows_150.png        150  (browserconfig / Windows tile)\nand website/theme_resources/codbox_logo.png (96, used by the cod salmon theme\nand anywhere the mark is needed inline).\n\nUsage: python3 tools/make_icons.py [--src codbox.png] [--dry-run]\n\"\"\"\nimport argparse\nimport os\n\nfrom PIL import Image, ImageDraw\n\nSRC_DEFAULT = \"codbox.png\"\nOUT_DIR = \"website\"\nTHEME_LOGO = \"website/theme_resources/codbox_logo.png\"\n\n\ndef fit_disc(im: Image.Image):\n    \"\"\"Find the artwork disc: center + radius, from the extent of non-black pixels.\"\"\"\n    gray = im.convert(\"L\")\n    bbox = gray.point(lambda p: 255 if p > 24 else 0).getbbox()\n    if bbox is None:\n        raise SystemExit(\"no artwork found in source image\")\n    x0, y0, x1, y1 = bbox\n    w, h = x1 - x0, y1 - y0\n    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2\n    r = max(w, h) / 2\n    return (cx, cy, r), bbox\n\n\ndef square_crop(im: Image.Image, centre, radius, pad=0.04):\n    \"\"\"Crop a square around the disc, padded, keeping the artwork centred.\"\"\"\n    cx, cy, r = centre\n    half = r * (1 + pad)\n    box = (cx - half, cy - half, cx + half, cy + half)\n    canvas = Image.new(\"RGB\", im.size, (0, 0, 0))\n    canvas.paste(im, (0, 0))\n    return canvas.crop(box)\n\n\ndef disc_mask(size: int, inset=0.0, feather=1.5):\n    \"\"\"Circular alpha mask for a square canvas of `size`.\"\"\"\n    m = Image.new(\"L\", (size, size), 0)\n    d = ImageDraw.Draw(m)\n    k = size * inset\n    d.ellipse([k, k, size - k, size - k], fill=255)\n    if feather > 0:\n        m = m.filter(__import__(\"PIL.ImageFilter\", fromlist=[\"GaussianBlur\"]).GaussianBlur(feather))\n    return m\n\n\ndef render(src: Image.Image, size: int, *, inset=0.0, tile=None, feather=1.5):\n    \"\"\"Art cropped to a square, scaled to `size`, masked to a disc (or full tile).\"\"\"\n    art = src.resize((size, size), Image.LANCZOS)\n    if tile is not None:  # full-bleed background colour (maskable / tiles)\n        out = Image.new(\"RGBA\", (size, size), tile)\n        out.paste(art, (0, 0))\n        return out\n    out = art.convert(\"RGBA\")\n    out.putalpha(disc_mask(size, inset, feather))\n    return out\n\n\ndef main():\n    ap = argparse.ArgumentParser()\n    ap.add_argument(\"--src\", default=SRC_DEFAULT)\n    ap.add_argument(\"--dry-run\", action=\"store_true\")\n    args = ap.parse_args()\n\n    src = Image.open(args.src).convert(\"RGB\")\n    disc, bbox = fit_disc(src)\n    print(f\"source {src.size}, artwork bbox {bbox}, disc centre ({disc[0]:.0f},{disc[1]:.0f}) r={disc[2]:.0f}\")\n    art = square_crop(src, disc, radius=disc[2])\n\n    deep = (15, 18, 21, 255)      # --page-margin of the cod salmon theme\n    salmon = (242, 98, 46, 255)   # --loop-accent family, for the windows tile\n\n    targets = [\n        (f\"{OUT_DIR}/apple-touch-icon.png\", 180, dict(inset=0.0)),\n        (f\"{OUT_DIR}/icon_shadow_192.png\", 192, dict(inset=0.0)),\n        # maskable: art must sit inside the ~80% safe zone -> 12% inset, on the theme's dark\n        (f\"{OUT_DIR}/icon_maskable_192.png\", 192, dict(inset=0.12, tile=deep, feather=0.0)),\n        (f\"{OUT_DIR}/icon_windows_150.png\", 150, dict(inset=0.0)),\n        (THEME_LOGO, 96, dict(inset=0.0)),\n    ]\n    for path, size, kw in targets:\n        img = render(art, size, **kw)\n        print(f\"{path:46} {size}x{size}\")\n        if not args.dry_run:\n            img.save(path)\n\n    ico = f\"{OUT_DIR}/favicon.ico\"\n    sizes = [(16, dict(inset=0.0, feather=0.0)), (24, dict(inset=0.0, feather=0.6)),\n             (32, dict(inset=0.0)), (48, dict(inset=0.0)), (64, dict(inset=0.0))]\n    frames = [render(art, s, **kw) for s, kw in sizes]\n    print(f\"{ico:46} {[s for s, _ in sizes]}\")\n    if not args.dry_run:\n        frames[-1].save(ico, format=\"ICO\", sizes=[(s, s) for s, _ in sizes[:-1]],\n                        append_images=frames[:-1])\n    # a 32px contact sheet so the tiny sizes can be eyeballed\n    if not args.dry_run:\n        sheet = Image.new(\"RGBA\", (32 * 5 + 40, 84), (24, 29, 32, 255))\n        from PIL import ImageDraw as ID\n        d = ID.Draw(sheet)\n        x = 8\n        for f in frames:\n            sheet.paste(f, (x, 8), f)\n            x += f.width + 8\n        sheet.save(\".llm/contact_sheet_favicon.png\")\n        print(\".llm/contact_sheet_favicon.png\")\n    print(f\"(windows tile colour would be {salmon[:3]})\")\n\n\nif __name__ == \"__main__\":\n    main()\n"
+    },
+    {
+      "role": "tool",
+      "name": "edit",
+      "path": "./tools/make_icons.py",
+      "diff": [
+        "--- ./tools/make_icons.py",
+        "+++ ./tools/make_icons.py",
+        "@@ edit 1 @@",
+        "-    ico = f\"{OUT_DIR}/favicon.ico\"",
+        "-    sizes = [(16, dict(inset=0.0, feather=0.0)), (24, dict(inset=0.0, feather=0.6)),",
+        "-             (32, dict(inset=0.0)), (48, dict(inset=0.0)), (64, dict(inset=0.0))]",
+        "-    frames = [render(art, s, **kw) for s, kw in sizes]",
+        "-    print(f\"{ico:46} {[s for s, _ in sizes]}\")",
+        "-    if not args.dry_run:",
+        "-        frames[-1].save(ico, format=\"ICO\", sizes=[(s, s) for s, _ in sizes[:-1]],",
+        "-                        append_images=frames[:-1])",
+        "+    ico = f\"{OUT_DIR}/favicon.ico\"",
+        "+    sizes = [(16, dict(inset=0.0, feather=0.0)), (24, dict(inset=0.0, feather=0.6)),",
+        "+             (32, dict(inset=0.0)), (48, dict(inset=0.0)), (64, dict(inset=0.0))]",
+        "+    frames = [render(art, s, **kw) for s, kw in sizes]",
+        "+    print(f\"{ico:46} {[s for s, _ in sizes]}\")",
+        "+    if not args.dry_run:",
+        "+        # each frame rendered at its own size, then packed into one .ico",
+        "+        frames[-1].save(ico, format=\"ICO\", sizes=[(s, s) for s, _ in sizes])"
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "read"
+    },
+    {
+      "role": "tool",
+      "name": "edit",
+      "path": "./tools/make_icons.py",
+      "diff": [
+        "--- ./tools/make_icons.py",
+        "+++ ./tools/make_icons.py",
+        "@@ edit 1 @@",
+        "-def render(src: Image.Image, size: int, *, inset=0.0, tile=None, feather=1.5):",
+        "-    \"\"\"Art cropped to a square, scaled to `size`, masked to a disc (or full tile).\"\"\"",
+        "-    art = src.resize((size, size), Image.LANCZOS)",
+        "-    if tile is not None:  # full-bleed background colour (maskable / tiles)",
+        "-        out = Image.new(\"RGBA\", (size, size), tile)",
+        "-        out.paste(art, (0, 0))",
+        "-        return out",
+        "-    out = art.convert(\"RGBA\")",
+        "-    out.putalpha(disc_mask(size, inset, feather))",
+        "-    return out",
+        "+def render(src: Image.Image, size: int, *, inset=0.0, tile=None, feather=1.5):",
+        "+    \"\"\"Art cropped to a square, scaled to `size`, masked to a disc (or full tile).",
+        "+",
+        "+    Below 40px the fillet detail turns to mud and the C reads as an O, so small",
+        "+    frames get the photo treatment: contrast + chroma up, then sharpen.",
+        "+    \"\"\"",
+        "+    art = src.resize((size, size), Image.LANCZOS)",
+        "+    if size < 40:",
+        "+        f = ImageEnhance.Contrast(art).enhance(1.18)",
+        "+        f = ImageEnhance.Color(f).enhance(1.25)",
+        "+        art = f.filter(ImageFilter.UnsharpMask(radius=0.8, percent=140, threshold=2))",
+        "+    if tile is not None:  # full-bleed background colour (maskable / tiles)",
+        "+        out = Image.new(\"RGBA\", (size, size), tile)",
+        "+        out.paste(art, (0, 0))",
+        "+        return out",
+        "+    out = art.convert(\"RGBA\")",
+        "+    out.putalpha(disc_mask(size, inset, feather))",
+        "+    return out",
+        "@@ edit 2 @@",
+        "-from PIL import Image, ImageDraw",
+        "+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter",
+        "@@ edit 3 @@",
+        "-    if feather > 0:",
+        "-        m = m.filter(__import__(\"PIL.ImageFilter\", fromlist=[\"GaussianBlur\"]).GaussianBlur(feather))",
+        "-    return m",
+        "+    if feather > 0:",
+        "+        from PIL.ImageFilter import GaussianBlur",
+        "+        m = m.filter(GaussianBlur(feather))",
+        "+    return m"
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "read"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "read"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "read"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "read"
+    },
+    {
+      "role": "tool",
+      "name": "edit",
+      "path": "./tools/make_icons.py",
+      "diff": [
+        "--- ./tools/make_icons.py",
+        "+++ ./tools/make_icons.py",
+        "@@ edit 1 @@",
+        "-    if tile is not None:  # full-bleed background colour (maskable / tiles)",
+        "-        out = Image.new(\"RGBA\", (size, size), tile)",
+        "-        out.paste(art, (0, 0))",
+        "-        return out",
+        "+    if tile is not None:  # full-bleed background colour (maskable / tiles)",
+        "+        out = Image.new(\"RGBA\", (size, size), tile)",
+        "+        k = round(size * inset)",
+        "+        if k:  # maskable safe zone: shrink the mark into the central ~76%",
+        "+            art = art.resize((size - 2 * k, size - 2 * k), Image.LANCZOS)",
+        "+        out.paste(art, (k, k))",
+        "+        return out"
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "edit",
+      "path": "./editor/ThemePrompt.ts",
+      "diff": [
+        "--- ./editor/ThemePrompt.ts",
+        "+++ ./editor/ThemePrompt.ts",
+        "@@ edit 1 @@",
+        "-\t\toptgroup({ label: \"Default Themes\" },",
+        "-\t\t\toption({ value: \"cod salmon\" }, \"Cod Salmon\"),",
+        "-\t\t\toption({ value: \"ultrabox dark\" }, \"UltraBox\"),",
+        "+\t\toptgroup({ label: \"Default Themes\" },",
+        "+\t\t\toption({ value: \"ultrabox dark\" }, \"UltraBox\"),",
+        "@@ edit 2 @@",
+        "-\t\toptgroup({ label: \"Codbox Themes\" },",
+        "-\t\t\toption({ value: \"viridescent\" }, \"Viridescent\"),",
+        "+\t\toptgroup({ label: \"Codbox Themes\" },",
+        "+\t\t\toption({ value: \"cod salmon\" }, \"Cod Salmon\"),",
+        "+\t\t\toption({ value: \"viridescent\" }, \"Viridescent\"),"
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "read"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "read"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "edit",
+      "path": "./todo.md",
+      "diff": [
+        "--- ./todo.md",
+        "+++ ./todo.md",
+        "@@ edit 1 @@",
+        "-- [ ] Not eyeball-tested in browser yet (run `make serve`) — the mock only proves the palette, not widget/keyboard layout",
+        "+- [x] v6: moved to the `Codbox Themes` optgroup (ThemePrompt) — still `defaultTheme`, just no longer filed under Default",
+        "+- [x] v6 bold pass: accents pushed from dusty coral to the photo's seared flesh orange (`#ff6333` loop/indicator/comment marker, `#f44d1f` mute, `#be4a2d` tonic, `#e2542c` scrollbar, `#ff9466` links) with cold brine (`#59adc0`, `#2f5e6a`) as the counterweight. Contrast still fine (mute 4.11, loop 5.73, links 6.71)",
+        "+- [x] v6 character CSS (vars can't express this, theme CSS can): fat-stripe marbling on the page frame (`html` repeating-linear-gradient — salmon fillet fat, 5%/3.5% alpha), salmon hover ring on buttons/selects, seared hairline above the loop bracket, scrollbar thumb gradient flesh->sear, and the codbox mark in front of every page `<h1>` via `theme_resources/codbox_logo.png`. All DOM/CSS only — the canvas-drawn row colours stay plain hex (`ChannelRow` reads them through `getComputedStyle`, so gradients in `--track-editor-bg-*` would break them)",
+        "+- [ ] Not eyeball-tested in browser yet (run `make serve`) — the mock only proves the palette, not widget/keyboard layout, and the marbling/hover ring/logo need a real page",
+        "+- [ ] 16px favicon reads as a ring, not a \"C\" — the source mark is a closed ring anyway (no gap in the artwork); 32/48/64 frames carry the detail",
+        "@@ edit 2 @@",
+        "-### Icons / art",
+        "-- [ ] `website/favicon.ico`, `apple-touch-icon.png`, `icon_shadow_192.png`, `icon_maskable_192.png`, `icon_windows_150.png` - all UltraBox art",
+        "-- [ ] `og:image` / link-preview card (currently reuses icon_maskable_192.png; a real 1200x630 card is the thing people actually see when sharing)",
+        "+### Icons / art",
+        "+- [x] `website/favicon.ico`, `apple-touch-icon.png`, `icon_shadow_192.png`, `icon_maskable_192.png`, `icon_windows_150.png` — regenerated from `codbox.png` (the salmon-fillet ring) by `tools/make_icons.py`; maskable padded to the 76% safe zone on the theme's dark, apple-touch full-bleed/opaque, ico carries 16/24/32/48/64 with contrast+sharpen boosts below 40px. `website/theme_resources/codbox_logo.png` (96) is the inline/mark copy used by the cod salmon theme",
+        "+- [ ] `manifest.webmanifest`: `theme_color` #181d20 / `background_color` #0f1215 now match the cod theme; `name`/`short_name`/`description` still UltraBox. `browserconfig.xml` TileColor now salmon `#f44d1f`, logo art already replaced",
+        "+- [ ] `og:image` / link-preview card (currently reuses icon_maskable_192.png; a real 1200x630 card is the thing people actually see when sharing)",
+        "@@ edit 3 @@",
+        "-- [x] tools/gen_cod_salmon.py — generates + splices the block, `--report` prints contrast and neighbour separation; tools/render_theme_preview.py — PIL mock of the track view for any theme in ColorConfig.ts (`.llm/preview_cod_salmon_{OLD,NEW,compare}.png`)",
+        "+- [x] tools/gen_cod_salmon.py — generates the whole block (vars + CSS flourishes), `--report` prints contrast and neighbour separation, `--splice` rewrites the block in ColorConfig.ts in place; tools/render_theme_preview.py — PIL mock of the track view for any theme in ColorConfig.ts (`.llm/preview_cod_salmon_{OLD,NEW,compare}.png`)"
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "assistant",
+      "text": "Done. Three pieces.\n\n**1. Moved to Codbox Themes** — `editor/ThemePrompt.ts`: `Cod Salmon` now first option in the `Codbox Themes` optgroup (was first in Default). `defaultTheme` still `\"cod salmon\"`, unchanged.\n\n**2. Bold pass on the theme** — accents go from dusty coral to the actual seared flesh orange in your photo:\n\n```\nloop accent / indicator / comment marker   #ff6333\nmute button                                #f44d1f\nlinks                                      #ff9466\ntonic stripe                               #be4a2d\nscrollbar                                  #e2542c\nerror                                      #ff3b29\ncounterweight stays cold brine   #59adc0 / #2f5e6a\n```\nContrast still healthy: mute 4.11, loop 5.73, links 6.71.\n\nCharacter bits the vars can't do, added as theme CSS:\n- **fat-stripe marbling on the page frame** — `html { repeating-linear-gradient(112deg, …) }`, salmon fat at 5% alpha, cream fat at 3.5%. The frame around the editor is a fillet cross-section.\n- salmon hover ring on buttons/selects\n- seared hairline above the loop bracket\n- scrollbar thumb gradient `#f9632b → #a83c1c`\n- **the codbox mark in front of every page `<h1>`** via `theme_resources/codbox_logo.png` (keeps the \"UltraBox\" wordmark beside it, unlike the AzurLane theme which nukes the title)\n\nNote: none of this touches `--track-editor-bg-*`. Those go through `getComputedStyle` into canvas `fillStyle` (`ChannelRow.ts:53-57`), so gradients there would silently break row painting.\n\n**3. Favicon / logo set** — `tools/make_icons.py`, generated from `codbox.png`:\n\n```\nwebsite/favicon.ico                16/24/32/48/64, disc-masked, transparent corners\nwebsite/apple-touch-icon.png       180, full-bleed opaque (iOS masks itself)\nwebsite/icon_shadow_192.png        192\nwebsite/icon_maskable_192.png      192, mark shrunk to 76% safe zone on #0f1215\nwebsite/icon_windows_150.png       150\nwebsite/theme_resources/codbox_logo.png  96, inline mark for the theme\n```\n`manifest.webmanifest`: theme_color `#181d20`, background_color `#0f1215`. `browserconfig.xml`: TileColor `#f44d1f`. Service worker is network-first, so icons refresh on next load (browser favicon cache may lag).\n\nHeads-up: your `codbox.png` mark is a **closed ring** — no C gap in the artwork (I checked the pixel grid). At 16px it reads as a salmon ring; 32+ carries the detail. If you want a real \"C\" silhouette at tab size, that needs a redrawn vector, not a downscale.\n\n`tsc --noEmit` clean on all 3 configs. Previews: `.llm/preview_cod_salmon_compare.png`, `.llm/icon_check.png`, `.llm/contact_sheet_favicon_4x.png`.\n\nTwo open choices: `codbox.png` sits untracked at repo root — keep as icon source there or move to `tools/assets/`? And marbling intensity 5% is my guess, easy to drop to 3% if it reads busy on the text pages."
+    },
+    {
+      "role": "user",
+      "text": "keep codbox.png tracked but for the rest of the files be sure to clean up after yourself"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "tool",
+      "name": "edit",
+      "path": "./todo.md",
+      "diff": [
+        "--- ./todo.md",
+        "+++ ./todo.md",
+        "@@ edit 1 @@",
+        "-- [x] tools/gen_cod_salmon.py — generates the whole block (vars + CSS flourishes), `--report` prints contrast and neighbour separation, `--splice` rewrites the block in ColorConfig.ts in place; tools/render_theme_preview.py — PIL mock of the track view for any theme in ColorConfig.ts (`.llm/preview_cod_salmon_{OLD,NEW,compare}.png`)",
+        "+- [x] tools/gen_cod_salmon.py — generates the whole block (vars + CSS flourishes), `--report` prints contrast and neighbour separation, `--splice` rewrites the block in ColorConfig.ts in place; tools/render_theme_preview.py — PIL mock of the track view for any theme in ColorConfig.ts. Both write scratch output to /tmp, nothing into the repo",
+        "@@ edit 2 @@",
+        "-- [x] `website/favicon.ico`, `apple-touch-icon.png`, `icon_shadow_192.png`, `icon_maskable_192.png`, `icon_windows_150.png` — regenerated from `codbox.png` (the salmon-fillet ring) by `tools/make_icons.py`; maskable padded to the 76% safe zone on the theme's dark, apple-touch full-bleed/opaque, ico carries 16/24/32/48/64 with contrast+sharpen boosts below 40px. `website/theme_resources/codbox_logo.png` (96) is the inline/mark copy used by the cod salmon theme",
+        "+- [x] `website/favicon.ico`, `apple-touch-icon.png`, `icon_shadow_192.png`, `icon_maskable_192.png`, `icon_windows_150.png` — regenerated from `codbox.png` (tracked at repo root, it is the icon source) by `tools/make_icons.py`; maskable padded to the 76% safe zone on the theme's dark, apple-touch full-bleed/opaque, ico carries 16/24/32/48/64 with contrast+sharpen boosts below 40px. `website/theme_resources/codbox_logo.png` (96) is the inline/mark copy used by the cod salmon theme"
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "bash"
+    },
+    {
+      "role": "assistant",
+      "text": "Cleaned.\n\n- `codbox.png` → `git add`ed, now tracked at repo root (it's the icon source `tools/make_icons.py` reads)\n- deleted scratch: `.llm/preview_cod_salmon_{OLD,NEW,compare}.png`, `.llm/preview_viridescent.png`, `.llm/icon_check.png`, `.llm/crop_debug.png`, `.llm/contact_sheet_favicon{,_4x}.png`, `tools/__pycache__`\n- tools now write scratch to `/tmp` instead of the repo: `/tmp/codbox_theme_preview_<theme>.png`, `/tmp/codbox_favicon_contact_sheet.png` — regenerate on demand, nothing to commit\n- todo.md references updated to match (no stale `.llm/*.png` paths)\n\nStill untracked, deliberately — these are the deliverables:\n```\ntools/gen_cod_salmon.py       palette generator + --report + --splice\ntools/render_theme_preview.py theme mock renderer\ntools/make_icons.py           icon set builder\nwebsite/theme_resources/codbox_logo.png   generated 96px mark (loaded by the theme)\n```\nPlus modified `ColorConfig.ts`, `ThemePrompt.ts`, the five icon files, `manifest.webmanifest`, `browserconfig.xml`, `todo.md`. Your own staged `Makefile`/`README.md`/`SongEditor.ts`/`SongLibraryPrompt.ts`/`style.ts` left alone. No commit made."
+    },
+    {
+      "role": "user",
+      "text": "please get rid of these tools you made along the way also"
+    },
+    {
+      "role": "user",
+      "text": "actually yk what might as well keep them"
+    }
+  ]
+}

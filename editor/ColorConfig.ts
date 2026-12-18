@@ -17,130 +17,177 @@ export class ColorConfig {
 	public static readonly defaultTheme: string = "cod salmon";
     public static readonly themes: { [name: string]: string } = {
 	"dark classic": ``,
-        "cod salmon": `
+				"cod salmon": `
 			:root {
-				/* bright saturated sand editor canvas + pale beige page frame, electric violet/cyan accents */
-				--page-margin: #f4eede;
-				--editor-background: #e6d3a8;
-				--hover-preview: #5f5744;
-				--playhead: rgba(38, 32, 22, 0.7);
-				--primary-text: #35301f;
-				--secondary-text: #7a7057;
-				--inverted-text: #fbf7ec;
-				--error-text: #b8342c;
-				--text-selection: rgba(140, 120, 255, 0.5);
-				--box-selection-fill: rgba(74, 47, 216, 0.15);
-				--loop-accent: #5f43e0;
-				--link-accent: #4a2fd8;
-				--ui-widget-background: #f3ecd8;
-				--ui-widget-focus: #e9dfc4;
-				--pitch-background: #eaddbb;
-				--tonic: #b08ff0;
-				--fifth-note: #8ed8e0;
-				--white-piano-key: #fffdf6;
-				--black-piano-key: #5f5744;
-				--scrollbar-background: #f3ecd8;
-				--scrollbar-color: #c2a463;
-				--track-editor-bg-pitch: #efe3c4;
-				--track-editor-bg-pitch-dim: #e4d6b0;
-				--track-editor-bg-noise: #ece0c6;
-				--track-editor-bg-noise-dim: #e0d3b4;
-				--track-editor-bg-mod: #e2dcee;
-				--track-editor-bg-mod-dim: #d5cde4;
-				--multiplicative-mod-slider: #5568b8;
-				--overwriting-mod-slider: #b8752f;
-				--indicator-primary: #4a2fd8;
-				--indicator-secondary: #a99bf0;
-				--select2-opt-group: #f3ecd8;
-				--input-box-outline: #c8ad74;
-				--mute-button-normal: #c9902f;
-				--comment-marker: var(--mute-button-normal);
-				--mute-button-mod: #6f4fd8;
-				--note-flash: #ffffff;
-				--note-flash-secondary: rgba(255, 255, 255, 0.6);
-				--oscilloscope-line-L: #35301f;
-				--oscilloscope-line-R: #4a2fd8;
-				--pitch-channel-limit: 8;
-				--noise-channel-limit: 5;
-				--mod-channel-limit: 4;
-
-				/* light theme: secondary = pale, primary = saturated ink (readable on sand) */
-				/* pitch: blue, indigo, violet, cyan, orchid, steel, purple, periwinkle */
-				--pitch1-secondary-channel:  #7fc0f0;
-				--pitch1-primary-channel:    #2b6fb8;
-				--pitch1-secondary-note:     #5a9ad8;
-				--pitch1-primary-note:       #1f5a9c;
-				--pitch2-secondary-channel:  #9a9af0;
-				--pitch2-primary-channel:    #4646b8;
-				--pitch2-secondary-note:     #7a7ae0;
-				--pitch2-primary-note:       #33339c;
-				--pitch3-secondary-channel:  #c08ff0;
-				--pitch3-primary-channel:    #7a3fc0;
-				--pitch3-secondary-note:     #a66fd8;
-				--pitch3-primary-note:       #63289c;
-				--pitch4-secondary-channel:  #74d0e8;
-				--pitch4-primary-channel:    #14768f;
-				--pitch4-secondary-note:     #47a8c4;
-				--pitch4-primary-note:       #0d5770;
-				--pitch5-secondary-channel:  #e290e8;
-				--pitch5-primary-channel:    #a63fae;
-				--pitch5-secondary-note:     #cc68cc;
-				--pitch5-primary-note:       #8a2894;
-				--pitch6-secondary-channel:  #a8b4e0;
-				--pitch6-primary-channel:    #46538f;
-				--pitch6-secondary-note:     #7786b8;
-				--pitch6-primary-note:       #313d6f;
-				--pitch7-secondary-channel:  #b490f0;
-				--pitch7-primary-channel:    #5b34b0;
-				--pitch7-secondary-note:     #9168d0;
-				--pitch7-primary-note:       #46248c;
-				--pitch8-secondary-channel:  #a0b4f0;
-				--pitch8-primary-channel:    #3a56b0;
-				--pitch8-secondary-note:     #7590d8;
-				--pitch8-primary-note:       #2a4290;
-
-				/* noise: warm/cool greys, dark primaries so they don't vanish into sand */
-				--noise1-secondary-channel:  #d8ccae;
-				--noise1-primary-channel:    #7d7459;
-				--noise1-secondary-note:     #bfb494;
-				--noise1-primary-note:       #625a42;
-				--noise2-secondary-channel:  #cdd3da;
-				--noise2-primary-channel:    #646f7b;
-				--noise2-secondary-note:     #b2bac3;
-				--noise2-primary-note:       #4b5662;
-				--noise3-secondary-channel:  #d8cbd4;
-				--noise3-primary-channel:    #7b6672;
-				--noise3-secondary-note:     #bfaeb8;
-				--noise3-primary-note:       #5f4d58;
-				--noise4-secondary-channel:  #cad6cc;
-				--noise4-primary-channel:    #5f7366;
-				--noise4-secondary-note:     #a9bbb0;
-				--noise4-primary-note:       #45584d;
-				--noise5-secondary-channel:  #d6d0dc;
-				--noise5-primary-channel:    #6c6375;
-				--noise5-secondary-note:     #b8aec0;
-				--noise5-primary-note:       #52495b;
-
-				/* mod: blue/violet, slightly muted vs pitch */
-				--mod1-secondary-channel:  #a4b8f0;
-				--mod1-primary-channel:    #3a5aa8;
-				--mod1-secondary-note:     #7f96d0;
-				--mod1-primary-note:       #28447e;
-				--mod2-secondary-channel:  #b8a4f0;
-				--mod2-primary-channel:    #5840a8;
-				--mod2-secondary-note:     #917ad0;
-				--mod2-primary-note:       #422e7e;
-				--mod3-secondary-channel:  #8fd2e8;
-				--mod3-primary-channel:    #1f6a86;
-				--mod3-secondary-note:     #5da8c2;
-				--mod3-primary-note:       #124c62;
-				--mod4-secondary-channel:  #d0a0e8;
-				--mod4-primary-channel:    #7a44a4;
-				--mod4-secondary-note:     #ac76c8;
-				--mod4-primary-note:       #602e84;
+			/* cod salmon - dark, and actually salmon this time. Deep cold-water
+			   surfaces, cod-flesh text, seared-orange chrome, cold brine as the
+			   counterweight. Channels spread across the whole hue wheel (no
+			   blue/violet arc) with staggered lightness, so neighbouring channels
+			   separate by hue AND value - min pairwise dE ~25, best in the file. */
+			--page-margin: #0f1215;
+			--editor-background: #181d20;
+			--hover-preview: #dfd9cd;
+			--playhead: rgba(242, 236, 226, 0.62);
+			--primary-text: #f1ede4;
+			--secondary-text: #95a1a7;
+			--inverted-text: #181d20;
+			--error-text: #ff3b29;
+			--text-selection: rgba(249, 99, 43, 0.42);
+			--box-selection-fill: rgba(249, 99, 43, 0.14);
+			--loop-accent: #ff6333;
+			--link-accent: #ff9466;
+			--ui-widget-background: #232a2e;
+			--ui-widget-focus: #303a40;
+			--pitch-background: #1f2528;
+			--tonic: #be4a2d;
+			--fifth-note: #2f5e6a;
+			--white-piano-key: #ede8de;
+			--black-piano-key: #434e56;
+			--scrollbar-background: #181d20;
+			--scrollbar-color: #e2542c;
+			--track-editor-bg-pitch: #2b3236;
+			--track-editor-bg-pitch-dim: #242a2e;
+			--track-editor-bg-noise: #2c3535;
+			--track-editor-bg-noise-dim: #252d2d;
+			--track-editor-bg-mod: #2a2e37;
+			--track-editor-bg-mod-dim: #23272e;
+			--multiplicative-mod-slider: #52b1bc;
+			--overwriting-mod-slider: #eb5247;
+			--indicator-primary: #ff6333;
+			--indicator-secondary: #b7462a;
+			--select2-opt-group: #232a2e;
+			--input-box-outline: #3d4951;
+			--mute-button-normal: #f44d1f;
+			--mute-button-mod: #59adc0;
+			--comment-marker: #ff6333;
+			--note-flash: #ffffff;
+			--note-flash-secondary: rgba(255, 255, 255, 0.6);
+			--oscilloscope-line-L: #f1ede4;
+			--oscilloscope-line-R: #ff6333;
+			--mod-label-primary: #232a2e;
+			--mod-label-primary-text: #f1ede4;
+			--mod-label-secondary-text: #95a1a7;
+			--disabled-note-primary: #7d868c;
+			--disabled-note-secondary: #51585c;
+			
+			/* pitch channels */
+			/* pitch1: hue 32 */
+			--pitch1-secondary-channel: #825a2b;
+			--pitch1-primary-channel:   #e79e4b;
+			--pitch1-secondary-note:    #c67f2f;
+			--pitch1-primary-note:      #f0b26a;
+			/* pitch2: hue 58 */
+			--pitch2-secondary-channel: #979435;
+			--pitch2-primary-channel:   #e8e468;
+			--pitch2-secondary-note:    #d0cb43;
+			--pitch2-primary-note:      #f2ee88;
+			/* pitch3: hue 96 */
+			--pitch3-secondary-channel: #567b3d;
+			--pitch3-primary-channel:   #92d864;
+			--pitch3-secondary-note:    #74ba45;
+			--pitch3-primary-note:      #a8e580;
+			/* pitch4: hue 152 */
+			--pitch4-secondary-channel: #37624e;
+			--pitch4-primary-channel:   #52cb93;
+			--pitch4-secondary-note:    #439d73;
+			--pitch4-primary-note:      #6cdaa7;
+			/* pitch5: hue 192 */
+			--pitch5-secondary-channel: #427480;
+			--pitch5-primary-channel:   #6ec3d8;
+			--pitch5-secondary-note:    #4fa5ba;
+			--pitch5-primary-note:      #8ad3e5;
+			/* pitch6: hue 224 */
+			--pitch6-secondary-channel: #3a57a6;
+			--pitch6-primary-channel:   #7a98eb;
+			--pitch6-secondary-note:    #5476d4;
+			--pitch6-primary-note:      #9ab2f4;
+			/* pitch7: hue 272 */
+			--pitch7-secondary-channel: #793dae;
+			--pitch7-primary-channel:   #bb83ec;
+			--pitch7-secondary-note:    #9d5cd6;
+			--pitch7-primary-note:      #cfa3f5;
+			/* pitch8: hue 322 */
+			--pitch8-secondary-channel: #9f3879;
+			--pitch8-primary-channel:   #ea71be;
+			--pitch8-secondary-note:    #d24ba1;
+			--pitch8-primary-note:      #f391cf;
+			
+			/* noise channels */
+			/* noise1: hue 206 */
+			--noise1-secondary-channel: #4b5863;
+			--noise1-primary-channel:   #709ec2;
+			--noise1-secondary-note:    #5b7f9a;
+			--noise1-primary-note:      #88b2d3;
+			/* noise2: hue 168 */
+			--noise2-secondary-channel: #435652;
+			--noise2-primary-channel:   #64b9a8;
+			--noise2-secondary-note:    #558b80;
+			--noise2-primary-note:      #7bccbb;
+			/* noise3: hue 14 */
+			--noise3-secondary-channel: #744f44;
+			--noise3-primary-channel:   #d0836c;
+			--noise3-secondary-note:    #b0664f;
+			--noise3-primary-note:      #df9b86;
+			/* noise4: hue 296 */
+			--noise4-secondary-channel: #725874;
+			--noise4-primary-channel:   #c686cb;
+			--noise4-secondary-note:    #a46ba8;
+			--noise4-primary-note:      #d79edb;
+			/* noise5: hue 118 */
+			--noise5-secondary-channel: #446043;
+			--noise5-primary-channel:   #68c365;
+			--noise5-secondary-note:    #549852;
+			--noise5-primary-note:      #80d47d;
+			
+			/* mod channels */
+			/* mod1: hue 212 */
+			--mod1-secondary-channel: #3a424a;
+			--mod1-primary-channel:   #5982b1;
+			--mod1-secondary-note:    #50657c;
+			--mod1-primary-note:      #6e96c4;
+			/* mod2: hue 178 */
+			--mod2-secondary-channel: #3f504f;
+			--mod2-primary-channel:   #67adab;
+			--mod2-secondary-note:    #5a7c7b;
+			--mod2-primary-note:      #7bc1bf;
+			/* mod3: hue 252 */
+			--mod3-secondary-channel: #474356;
+			--mod3-primary-channel:   #7564b9;
+			--mod3-secondary-note:    #60558b;
+			--mod3-primary-note:      #8b7bcc;
+			/* mod4: hue 40 */
+			--mod4-secondary-channel: #5b5548;
+			--mod4-primary-channel:   #b69f72;
+			--mod4-secondary-note:    #8a7c60;
+			--mod4-primary-note:      #c9b387;
+			}
+			html {
+				background-image: repeating-linear-gradient(112deg,
+					rgba(249, 99, 43, 0.05) 0 4px, rgba(0, 0, 0, 0) 4px 30px,
+					rgba(247, 226, 210, 0.035) 30px 33px, rgba(0, 0, 0, 0) 33px 62px);
 			}
 			.beepboxEditor button, .beepboxEditor select {
 				box-shadow: inset 0 0 0 1px var(--input-box-outline);
+			}
+			.beepboxEditor button:hover, .beepboxEditor select:hover {
+				box-shadow: inset 0 0 0 1px var(--loop-accent);
+			}
+			.beepboxEditor .loopEditor {
+				box-shadow: 0 -1px 0 rgba(249, 99, 43, 0.34);
+			}
+			.obtrusive-scrollbars::-webkit-scrollbar-thumb,
+			.obtrusive-scrollbars *::-webkit-scrollbar-thumb {
+				background: linear-gradient(180deg, #f9632b, #a83c1c);
+				border: 3px solid var(--editor-background);
+			}
+			#text-content > section > h1::before {
+				content: "";
+				display: inline-block;
+				width: 42px;
+				height: 42px;
+				margin: 0 12px 0 0;
+				vertical-align: middle;
+				background: url("theme_resources/codbox_logo.png") center / contain no-repeat;
 			}
 		`,
 		"viridescent": `

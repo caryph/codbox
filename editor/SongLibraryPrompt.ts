@@ -32,11 +32,9 @@ export class SongLibraryPrompt implements Prompt {
 
 	public readonly container: HTMLDivElement = div({class: "prompt noSelection", style: "width: 620px; max-width: 95vw;"},
 		div({class: "songLibraryHeader"},
-			h2("Song Library"),
+			h2("Persistent Storage"),
 			this._countLabel,
 		),
-		p("Songs are auto-saved in this browser as you edit them. Click a song to open it."),
-		div({style: "margin-bottom: 8px;"}, this._filterInput),
 		this._gridScroller,
 		this._pager,
 		this._cancelButton,
